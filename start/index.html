@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GameVault — покупка и продажа игровой валюты</title>
+<style>
+  :root{
+    --bg:#0b0f1a; --panel:#131a2b; --panel2:#1a2338; --line:#26314d;
+    --text:#e8edf7; --muted:#8b98b5; --accent:#5b8cff; --accent2:#22d3a6;
+    --warn:#ffb020; --danger:#ff5c72;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    background:
+      radial-gradient(900px 500px at 15% -10%, rgba(91,140,255,.18), transparent 60%),
+      radial-gradient(700px 400px at 85% 0%, rgba(34,211,166,.12), transparent 60%),
+      var(--bg);
+    color:var(--text); line-height:1.55; min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  h1,h2,h3{line-height:1.2}
+  a{color:inherit}
+
+  /* header */
+  header{position:sticky;top:0;z-index:20;backdrop-filter:blur(12px);
+    background:rgba(11,15,26,.78);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:68px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:.3px}
+  .logo-mark{width:34px;height:34px;border-radius:10px;
+    background:linear-gradient(135deg,#5b8cff,#22d3a6);display:grid;place-items:center;font-size:16px}
+  .nav-links{display:none;gap:26px}
+  .nav-links a{color:var(--muted);text-decoration:none;font-size:14.5px}
+  .nav-links a:hover{color:#fff}
+  @media(min-width:780px){.nav-links{display:flex}}
+
+  /* hero */
+  .hero{padding:72px 0 56px}
+  .badge{display:inline-flex;align-items:center;gap:8px;font-size:13px;
+    padding:6px 12px;border-radius:999px;border:1px solid var(--line);
+    background:rgba(91,140,255,.08);color:#b9c8ea;margin-bottom:22px}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--accent2);
+    box-shadow:0 0 0 4px rgba(34,211,166,.15)}
+  h1{font-size:clamp(30px,5vw,52px);letter-spacing:-1px;margin-bottom:18px}
+  h1 span{background:linear-gradient(135deg,#7aa2ff,#22d3a6);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{color:var(--muted);font-size:17px;max-width:620px;margin-bottom:30px}
+  .btns{display:flex;flex-wrap:wrap;gap:12px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:13px 24px;border-radius:12px;font-size:15px;font-weight:600;
+    border:none;cursor:pointer;text-decoration:none;transition:.18s;font-family:inherit}
+  .btn-primary{background:var(--accent);color:#fff}
+  .btn-primary:hover{background:#4a7bf0}
+  .btn-ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+  .btn-ghost:hover{border-color:#3a4a70;background:rgba(255,255,255,.03)}
+
+  /* sections */
+  section{padding:56px 0}
+  .sec-title{font-size:clamp(24px,3.5vw,34px);margin-bottom:10px}
+  .sec-sub{color:var(--muted);margin-bottom:32px;max-width:600px}
+
+  /* calculator */
+  .calc{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+    padding:26px;display:grid;gap:20px}
+  @media(min-width:820px){.calc{grid-template-columns:1fr 1fr;gap:28px}}
+  .tabs{display:flex;gap:8px;background:var(--panel2);padding:5px;border-radius:12px;margin-bottom:18px}
+  .tab{flex:1;padding:11px;border-radius:9px;border:none;background:transparent;
+    color:var(--muted);font-size:14.5px;font-weight:600;cursor:pointer;font-family:inherit;transition:.18s}
+  .tab.active{background:var(--accent);color:#fff}
+  .field{margin-bottom:16px}
+  .field:last-child{margin-bottom:0}
+  label{display:block;font-size:13.5px;color:var(--muted);margin-bottom:7px;font-weight:500}
+  input,select,textarea{width:100%;padding:13px 14px;border-radius:11px;
+    border:1px solid var(--line);background:var(--panel2);color:var(--text);
+    font-size:15px;font-family:inherit;outline:none;transition:.18s}
+  input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+  select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8'><path d='M1 1l5 5 5-5' stroke='%238b98b5' stroke-width='2' fill='none'/></svg>");
+    background-repeat:no-repeat;background-position:right 14px center;padding-right:38px}
+  .result{background:var(--panel2);border:1px solid var(--line);border-radius:14px;
+    padding:22px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+  .result-label{font-size:13px;color:var(--muted)}
+  .result-sum{font-size:clamp(28px,4vw,40px);font-weight:800;letter-spacing:-1px}
+  .result-rate{font-size:13px;color:var(--muted)}
+  .result-note{font-size:12.5px;color:var(--warn);margin-top:8px}
+
+  /* games */
+  .games{display:grid;gap:14px;grid-template-columns:1fr}
+  @media(min-width:640px){.games{grid-template-columns:1fr 1fr}}
+  @media(min-width:900px){.games{grid-template-columns:repeat(3,1fr)}}
+  .game{background:var(--panel);border:1px solid var(--line);border-radius:14px;
+    padding:18px;display:flex;gap:14px;align-items:center}
+  .game-ico{width:42px;height:42px;border-radius:11px;flex:none;display:grid;place-items:center;
+    background:linear-gradient(135deg,rgba(91,140,255,.25),rgba(34,211,166,.18));font-size:19px}
+  .game-name{font-weight:600;font-size:15px}
+  .game-unit{font-size:12.5px;color:var(--muted)}
+
+  /* steps */
+  .steps{display:grid;gap:16px}
+  @media(min-width:820px){.steps{grid-template-columns:repeat(3,1fr)}}
+  .step{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
+  .step-num{width:32px;height:32px;border-radius:9px;background:rgba(91,140,255,.15);
+    color:#9db8ff;display:grid;place-items:center;font-weight:700;font-size:14px;margin-bottom:14px}
+  .step h3{font-size:16px;margin-bottom:8px}
+  .step p{font-size:14px;color:var(--muted)}
+
+  /* form */
+  .form-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px}
+  .form-grid{display:grid;gap:16px}
+  @media(min-width:700px){.form-grid{grid-template-columns:1fr 1fr}}
+  .form-grid .full{grid-column:1/-1}
+  .err{color:var(--danger);font-size:12.5px;margin-top:6px;display:none}
+  .field.invalid input,.field.invalid select,.field.invalid textarea{border-color:var(--danger)}
+  .field.invalid .err{display:block}
+  .ok{display:none;margin-top:18px;padding:16px;border-radius:12px;
+    background:rgba(34,211,166,.1);border:1px solid rgba(34,211,166,.35);font-size:14px}
+  .ok.show{display:block}
+  .ok pre{white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace;
+    font-size:13px;margin-top:10px;color:#cfe6dd}
+
+  footer{border-top:1px solid var(--line);padding:34px 0 46px;color:var(--muted);font-size:13px}
+  footer p{margin-bottom:8px;max-width:760px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <div class="logo"><div class="logo-mark">⚡</div>GameVault</div>
+    <nav class="nav-links">
+      <a href="#calc">Калькулятор</a>
+      <a href="#games">Игры</a>
+      <a href="#how">Как работает</a>
+      <a href="#order">Заявка</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="badge"><span class="dot"></span> Работаем 24/7 · выдача от 5 минут</div>
+    <h1>Игровая валюта <span>без лишних шагов</span></h1>
+    <p class="lead">Покупай и продавай золото, серебро и ресурсы в популярных MMORPG. Курс виден сразу, сделка — по заявке, без регистрации.</p>
+    <div class="btns">
+      <a href="#calc" class="btn btn-primary">Рассчитать курс</a>
+      <a href="#order" class="btn btn-ghost">Оставить заявку</a>
+    </div>
+  </div>
+</div>
+
+<section id="calc">
+  <div class="wrap">
+    <h2 class="sec-title">Калькулятор курса</h2>
+    <p class="sec-sub">Выбери операцию, игру и объём — сумма посчитается сразу.</p>
+
+    <div class="calc">
+      <div>
+        <div class="tabs">
+          <button class="tab active" id="tabBuy" type="button">Купить</button>
+          <button class="tab" id="tabSell" type="button">Продать</button>
+        </div>
+
+        <div class="field">
+          <label for="cGame">Игра</label>
+          <select id="cGame"></select>
+        </div>
+
+        <div class="field">
+          <label for="cAmount">Количество (в тысячах единиц)</label>
+          <input id="cAmount" type="number" min="1" step="1" value="10">
+        </div>
+      </div>
+
+      <div class="result">
+        <div class="result-label" id="rLabel">Вы платите</div>
+        <div class="result-sum" id="rSum">—</div>
+        <div class="result-rate" id="rRate"></div>
+        <div class="result-note">Демо-курсы. Итоговую сумму подтверждает оператор.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="games">
+  <div class="wrap">
+    <h2 class="sec-title">Поддерживаемые игры</h2>
+    <p class="sec-sub">Пять направлений, остальные — по запросу через форму.</p>
+    <div class="games" id="gamesList"></div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <h2 class="sec-title">Как это работает</h2>
+    <p class="sec-sub">Три шага от заявки до валюты на персонаже.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <h3>Считаешь сумму</h3>
+        <p>Выбираешь игру и объём в калькуляторе — видишь курс и итог до заявки.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <h3>Оставляешь заявку</h3>
+        <p>Указываешь ник, сервер и контакт для связи. Оператор отвечает в течение 15 минут.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <h3>Получаешь валюту</h3>
+        <p>Оплачиваешь и встречаешься с оператором в игре. Передача занимает от 5 минут.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="order">
+  <div class="wrap">
+    <h2 class="sec-title">Заявка</h2>
+    <p class="sec-sub">Заполни поля — я сформирую текст заявки, который останется отправить оператору.</p>
+
+    <div class="form-card">
+      <form id="orderForm" class="form-grid" novalidate>
+        <div class="field">
+          <label for="fNick">Ник в игре</label>
+          <input id="fNick" type="text" placeholder="Например, Shadowru">
+          <div class="err">Укажи ник — минимум 2 символа.</div>
+        </div>
+
+        <div class="field">
+          <label for="fContact">Контакт для связи</label>
+          <input id="fContact" type="text" placeholder="Telegram, Discord или e-mail">
+          <div class="err">Нужен контакт: @ник, почта или телефон.</div>
+        </div>
+
+        <div class="field">
+          <label for="fGame">Игра</label>
+          <select id="fGame"></select>
+        </div>
+
+        <div class="field">
+          <label for="fServer">Сервер / реалм</label>
+          <input id="fServer" type="text" placeholder="Например, EU-1">
+          <div class="err">Укажи сервер.</div>
+        </div>
+
+        <div class="field">
+          <label for="fOp">Операция</label>
+          <select id="fOp">
+            <option value="buy">Купить валюту</option>
+            <option value="sell">Продать валюту</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="fAmount">Количество (в тысячах единиц)</label>
+          <input id="fAmount" type="number" min="1" step="1" value="10">
+          <div class="err">Минимум 1 (одна тысяча единиц).</div>
+        </div>
+
+        <div class="field full">
+          <label for="fComment">Комментарий (необязательно)</label>
+          <textarea id="fComment" rows="3" placeholder="Удобное время, способ оплаты"></textarea>
+        </div>
+
+        <div class="full">
+          <button type="submit" class="btn btn-primary">Сформировать заявку</button>
+        </div>
+      </form>
+
+      <div class="ok" id="okBox">
+        <strong>Заявка сформирована.</strong> Скопируй текст ниже и отправь оператору в Telegram — после этого он подтвердит курс и время сделки.
+        <pre id="okText"></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p><strong>Важно:</strong> покупка и продажа игровой валюты нарушает пользовательские соглашения большинства игр. Аккаунт могут ограничить или заблокировать — сделки совершаются на твой риск.</p>
+    <p>Курсы на странице демонстрационные и не являются публичной офертой. GameVault — прототип, оплата и автоматическая выдача не подключены.</p>
+  </div>
+</footer>
+
+<script>
+  var GAMES = [
+    {id:'wow',      name:'World of Warcraft', unit:'золото',  icon:'🛡️', buy:240, sell:190},
+    {id:'ffxiv',    name:'Final Fantasy XIV', unit:'гил',     icon:'⚔️', buy:320, sell:260},
+    {id:'albion',   name:'Albion Online',     unit:'серебро', icon:'🏹', buy:85,  sell:65},
+    {id:'lineage2', name:'Lineage 2',         unit:'адена',   icon:'🐉', buy:150, sell:120},
+    {id:'eve',      name:'EVE Online',        unit:'ISK',     icon:'🚀', buy:410, sell:350}
+  ];
+
+  var op = 'buy';
+
+  function fmt(n){
+    return n.toLocaleString('ru-RU', {maximumFractionDigits:0}) + ' ₽';
+  }
+
+  function gameById(id){
+    for (var i=0;i<GAMES.length;i++){ if (GAMES[i].id === id) return GAMES[i]; }
+    return GAMES[0];
+  }
+
+  function fillSelects(){
+    var opts = GAMES.map(function(g){
+      return '<option value="'+g.id+'">'+g.name+' — '+g.unit+'</option>';
+    }).join('');
+    document.getElementById('cGame').innerHTML = opts;
+    document.getElementById('fGame').innerHTML = opts;
+  }
+
+  function fillGames(){
+    document.getElementById('gamesList').innerHTML = GAMES.map(function(g){
+      return '<div class="game">'+
+        '<div class="game-ico">'+g.icon+'</div>'+
+        '<div><div class="game-name">'+g.name+'</div>'+
+        '<div class="game-unit">1 000 '+g.unit+' · от '+g.buy+' ₽</div></div>'+
+      '</div>';
+    }).join('');
+  }
+
+  function recalc(){
+    var g = gameById(document.getElementById('cGame').value);
+    var amount = parseFloat(document.getElementById('cAmount').value) || 0;
+    var rate = (op === 'buy') ? g.buy : g.sell;
+    var sum = amount * rate;
+
+    document.getElementById('rLabel').textContent = (op === 'buy') ? 'Вы платите' : 'Вы получаете';
+    document.getElementById('rSum').textContent = sum > 0 ? fmt(sum) : '—';
+    document.getElementById('rRate').textContent =
+      (op === 'buy' ? 'Курс: ' : 'Выкуп: ') + rate + ' ₽ за 1 000 ' + g.unit +
+      ' · ' + amount + ' тыс. ед.';
+  }
+
+  function setOp(next){
+    op = next;
+    document.getElementById('tabBuy').classList.toggle('active', op === 'buy');
+    document.getElementById('tabSell').classList.toggle('active', op === 'sell');
+    document.getElementById('fOp').value = op;
+    recalc();
+  }
+
+  document.getElementById('tabBuy').addEventListener('click', function(){ setOp('buy'); });
+  document.getElementById('tabSell').addEventListener('click', function(){ setOp('sell'); });
+  document.getElementById('cGame').addEventListener('change', recalc);
+  document.getElementById('cAmount').addEventListener('input', recalc);
+
+  function mark(id, bad){
+    document.getElementById(id).closest('.field').classList.toggle('invalid', bad);
+    return !bad;
+  }
+
+  document.getElementById('orderForm').addEventListener('submit', function(e){
+    e.preventDefault();
+
+    var nick = document.getElementById('fNick').value.trim();
+    var contact = document.getElementById('fContact').value.trim();
+    var server = document.getElementById('fServer').value.trim();
+    var amount = parseFloat(document.getElementById('fAmount').value) || 0;
+    var comment = document.getElementById('fComment').value.trim();
+
+    var ok = true;
+    ok = mark('fNick', nick.length < 2) && ok;
+    ok = mark('fContact', contact.length < 3) && ok;
+    ok = mark('fServer', server.length < 1) && ok;
+    ok = mark('fAmount', amount < 1) && ok;
+
+    if (!ok) { document.getElementById('okBox').classList.remove('show'); return; }
+
+    var g = gameById(document.getElementById('fGame').value);
+    var opNow = document.getElementById('fOp').value;
+    var rate = (opNow === 'buy') ? g.buy : g.sell;
+    var sum = amount * rate;
+
+    var lines = [
+      'Заявка GameVault',
+      'Операция: ' + (opNow === 'buy' ? 'покупка' : 'продажа'),
+      'Игра: ' + g.name + ' (' + g.unit + ')',
+      'Сервер: ' + server,
+      'Ник: ' + nick,
+      'Количество: ' + amount + ' тыс. ед.',
+      'Курс: ' + rate + ' ₽ за 1 000',
+      'Сумма: ' + fmt(sum),
+      'Контакт: ' + contact
+    ];
+    if (comment) lines.push('Комментарий: ' + comment);
+
+    document.getElementById('okText').textContent = lines.join('\n');
+    document.getElementById('okBox').classList.add('show');
+  });
+
+  fillSelects();
+  fillGames();
+  recalc();
+</script>
+</body>
+</html>
